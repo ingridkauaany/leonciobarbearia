@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leoncio Barbearia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ==================== RESET & VARIABLES ==================== */
+        :root {
+            --black: #000000; --black-1: #0a0a0a; --black-2: #111111; --black-3: #1a1a1a;
+            --black-4: #222222; --black-5: #2a2a2a; --gray-1: #333333; --gray-2: #555555;
+            --gray-3: #777777; --gray-4: #999999; --gray-5: #bbbbbb; --white: #f0f0f0;
+            --white-pure: #ffffff; --transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--gray-2) var(--black); }
+        html::-webkit-scrollbar { width: 6px; }
+        html::-webkit-scrollbar-track { background: var(--black); }
+        html::-webkit-scrollbar-thumb { background: var(--gray-2); border-radius: 3px; }
+        body { font-family: 'Poppins', sans-serif; background: var(--black); color: var(--white); overflow-x: hidden; line-height: 1.6; }
+
+        /* ==================== LOADER ==================== */
+        .loader-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--black); display: flex; align-items: center; justify-content: center; z-index: 99999; transition: opacity 0.8s ease, visibility 0.8s ease; }
+        .loader-wrapper.hidden { opacity: 0; visibility: hidden; }
+        .loader-content { text-align: center; }
+        .loader-logo { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gray-2); animation: pulse-loader 1.5s ease-in-out infinite; margin-bottom: 1.5rem; }
+        @keyframes pulse-loader { 0%, 100% { transform: scale(1); opacity: 0.5; filter: blur(2px); } 50% { transform: scale(1.1); opacity: 1; filter: blur(0px); } }
+        .loader-bar { width: 200px; height: 2px; background: var(--black-4); border-radius: 2px; overflow: hidden; margin: 0 auto; }
+        .loader-bar-fill { height: 100%; background: var(--gray-4); width: 0%; animation: load-bar 1.5s ease forwards; }
+        @keyframes load-bar { to { width: 100%; } }
+        .loader-text { font-family: 'Bebas Neue', sans-serif; font-size: 0.9rem; letter-spacing: 6px; color: var(--gray-3); margin-top: 1rem; text-transform: uppercase; }
+
+        /* ==================== CUSTOM CURSOR ==================== */
+        .cursor-dot { width: 6px; height: 6px; background: var(--white); border-radius: 50%; position: fixed; pointer-events: none; z-index: 99998; transition: transform 0.1s ease; mix-blend-mode: difference; }
+        .cursor-ring { width: 35px; height: 35px; border: 1.5px solid rgba(255,255,255,0.4); border-radius: 50%; position: fixed; pointer-events: none; z-index: 99997; transition: all 0.15s ease-out; mix-blend-mode: difference; }
+        .cursor-ring.hover { width: 55px; height: 55px; border-color: var(--white); background: rgba(255,255,255,0.05); }
+
+        /* ==================== NAVBAR ==================== */
+        .navbar { position: fixed; top: 0; left: 0; width: 100%; padding: 1.2rem 5%; display: flex; align-items: center; justify-content: space-between; z-index: 9999; transition: var(--transition); }
+        .navbar.scrolled { background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(20px); padding: 0.8rem 5%; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .nav-logo { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; z-index: 10001; }
+        .nav-logo-img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gray-2); }
+        .nav-logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 4px; color: var(--white); text-transform: uppercase; }
+        .nav-links { display: flex; list-style: none; gap: 2.5rem; align-items: center; }
+        .nav-links a { color: var(--gray-4); text-decoration: none; font-size: 0.75rem; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; position: relative; padding: 0.3rem 0; transition: var(--transition); }
+        .nav-links a::before { content: ''; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); width: 0; height: 1px; background: var(--white); transition: width 0.3s ease; }
+        .nav-links a:hover { color: var(--white); }
+        .nav-links a:hover::before { width: 100%; }
+        .nav-cta { padding: 0.6rem 1.5rem; background: var(--white); color: var(--black); border: none; border-radius: 50px; font-weight: 600; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: var(--transition); text-decoration: none; }
+        .nav-cta:hover { background: var(--gray-4); transform: translateY(-2px); }
+        .hamburger { display: none; flex-direction: column; cursor: pointer; z-index: 10001; gap: 6px; padding: 5px; }
+        .hamburger span { width: 24px; height: 1.5px; background: var(--white); transition: var(--transition); }
+        .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+        .mobile-menu { position: fixed; top: 0; right: -100%; width: 100%; height: 100vh; background: rgba(0,0,0,0.98); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; transition: right 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); z-index: 10000; }
+        .mobile-menu.active { right: 0; }
+        .mobile-menu a { color: var(--gray-4); text-decoration: none; font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 6px; text-transform: uppercase; transition: var(--transition); opacity: 0; transform: translateY(30px); }
+        .mobile-menu.active a { opacity: 1; transform: translateY(0); }
+        .mobile-menu a:nth-child(1) { transition-delay: 0.1s; } .mobile-menu a:nth-child(2) { transition-delay: 0.2s; }
+        .mobile-menu a:nth-child(3) { transition-delay: 0.3s; } .mobile-menu a:nth-child(4) { transition-delay: 0.4s; }
+        .mobile-menu a:nth-child(5) { transition-delay: 0.5s; } .mobile-menu a:nth-child(6) { transition-delay: 0.6s; }
+        .mobile-menu a:hover { color: var(--white); }
+
+        /* ==================== HERO ==================== */
+        .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background: var(--black); }
+        .hero-bg-gradient { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(50,50,50,0.3) 0%, transparent 70%); border-radius: 50%; z-index: 1; pointer-events: none; }
+        .hero-logo-parallax { position: absolute; width: 450px; height: 450px; border-radius: 50%; object-fit: cover; z-index: 1; filter: blur(40px) brightness(0.3); opacity: 0.4; will-change: transform; transition: filter 1s ease; }
+        .hero-content { position: relative; z-index: 2; text-align: center; padding: 0 5%; }
+        .hero-logo-main { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gray-1); margin-bottom: 2rem; opacity: 0; animation: hero-logo-in 1s ease forwards 1.8s; box-shadow: 0 0 80px rgba(100,100,100,0.15); }
+        @keyframes hero-logo-in { from { opacity: 0; transform: scale(0.8); filter: blur(10px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+        .hero-tagline { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 7rem); letter-spacing: 12px; text-transform: uppercase; color: var(--white); line-height: 1; margin-bottom: 0.5rem; opacity: 0; animation: hero-text-in 1s ease forwards 2.1s; }
+        .hero-subtitle { font-family: 'Poppins', sans-serif; font-size: clamp(0.8rem, 1.5vw, 1rem); color: var(--gray-3); letter-spacing: 6px; text-transform: uppercase; font-weight: 300; margin-bottom: 3rem; opacity: 0; animation: hero-text-in 1s ease forwards 2.4s; }
+        @keyframes hero-text-in { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-buttons { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; opacity: 0; animation: hero-text-in 1s ease forwards 2.7s; }
+        .btn-primary { padding: 1rem 2.5rem; background: var(--white); color: var(--black); border: none; border-radius: 50px; font-weight: 600; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 0.6rem; font-family: 'Poppins', sans-serif; }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(255,255,255,0.1); }
+        .btn-outline { padding: 1rem 2.5rem; background: transparent; color: var(--white); border: 1px solid var(--gray-1); border-radius: 50px; font-weight: 500; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 0.6rem; font-family: 'Poppins', sans-serif; }
+        .btn-outline:hover { border-color: var(--white); transform: translateY(-3px); }
+        .hero-scroll-indicator { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; opacity: 0; animation: hero-text-in 1s ease forwards 3s; }
+        .scroll-line { width: 1px; height: 50px; background: linear-gradient(to bottom, var(--gray-2), transparent); animation: scroll-pulse 2s ease infinite; }
+        @keyframes scroll-pulse { 0%, 100% { opacity: 0.3; height: 50px; } 50% { opacity: 1; height: 60px; } }
+        .scroll-text { font-size: 0.6rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gray-3); }
+
+        /* ==================== SECTIONS ==================== */
+        .section { padding: 8rem 5%; position: relative; }
+        .section-header { text-align: center; margin-bottom: 5rem; }
+        .section-number { font-family: 'Bebas Neue', sans-serif; font-size: 0.8rem; letter-spacing: 4px; color: var(--gray-2); margin-bottom: 1rem; }
+        .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem, 5vw, 4.5rem); letter-spacing: 6px; text-transform: uppercase; color: var(--white); line-height: 1.1; }
+        .section-line { width: 60px; height: 1px; background: var(--gray-2); margin: 1.5rem auto 0; }
+        .section-subtitle { color: var(--gray-3); font-size: 0.95rem; font-weight: 300; max-width: 500px; margin: 1.5rem auto 0; line-height: 1.8; }
+        .section-divider { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--gray-1), transparent); }
+
+        /* ABOUT */
+        .about-container { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+        .about-image-wrapper { position: relative; }
+        .about-image { width: 100%; height: 500px; object-fit: cover; border-radius: 4px; filter: grayscale(0.3); }
+        .about-image-frame { position: absolute; top: -15px; left: -15px; width: 100%; height: 100%; border: 1px solid var(--gray-1); border-radius: 4px; z-index: -1; }
+        .about-text h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 1.5rem; }
+        .about-text p { color: var(--gray-4); font-size: 0.9rem; line-height: 1.9; font-weight: 300; margin-bottom: 1rem; }
+        .about-stats { display: flex; gap: 2.5rem; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--black-4); }
+        .about-stat h4 { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 2px; color: var(--white); }
+        .about-stat span { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-3); }
+
+        /* CATALOG */
+        .catalog { background: var(--black-1); }
+        .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; max-width: 1200px; margin: 0 auto; background: var(--black-4); }
+        .catalog-item { background: var(--black-1); padding: 3rem 2rem; position: relative; overflow: hidden; cursor: pointer; transition: var(--transition); display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .catalog-item::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent); opacity: 0; transition: var(--transition); }
+        .catalog-item:hover::before { opacity: 1; }
+        .catalog-item:hover { background: var(--black-2); }
+        .catalog-item-icon { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; color: var(--gray-3); margin-bottom: 1.5rem; transition: var(--transition); }
+        .catalog-item:hover .catalog-item-icon { color: var(--white); transform: scale(1.1); }
+        .catalog-item-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 0.5rem; color: var(--gray-5); transition: var(--transition); }
+        .catalog-item:hover .catalog-item-name { color: var(--white); }
+        .catalog-item-price { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; letter-spacing: 2px; color: var(--white); margin-top: 0.5rem; }
+        .catalog-item-price small { font-size: 0.9rem; color: var(--gray-3); }
+        .catalog-item-line { width: 30px; height: 1px; background: var(--gray-1); margin: 1rem 0; transition: var(--transition); }
+        .catalog-item:hover .catalog-item-line { width: 60px; background: var(--white); }
+        .catalog-item-desc { font-size: 0.78rem; color: var(--gray-3); font-weight: 300; line-height: 1.6; }
+        .catalog-item-featured { position: absolute; top: 1rem; right: 1rem; padding: 0.3rem 0.8rem; background: var(--white); color: var(--black); font-size: 0.55rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; border-radius: 2px; }
+
+        /* GALLERY */
+        .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 280px); gap: 4px; max-width: 1200px; margin: 0 auto; }
+        .gallery-item { overflow: hidden; position: relative; cursor: pointer; }
+        .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease, filter 0.8s ease; filter: grayscale(0.4) brightness(0.8); }
+        .gallery-item:hover img { transform: scale(1.08); filter: grayscale(0) brightness(1); }
+        .gallery-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay i { font-size: 1.5rem; color: var(--white); }
+
+        /* BOOKING */
+        .booking { background: var(--black-1); }
+        .booking-container { max-width: 950px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.2fr; gap: 0; border: 1px solid var(--black-4); overflow: hidden; }
+        .booking-info { padding: 3.5rem; background: var(--black-2); display: flex; flex-direction: column; justify-content: center; }
+        .booking-info h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 1rem; line-height: 1.1; }
+        .booking-info p { color: var(--gray-3); font-size: 0.85rem; font-weight: 300; line-height: 1.8; margin-bottom: 2.5rem; }
+        .booking-contact-list { display: flex; flex-direction: column; gap: 1.5rem; }
+        .booking-contact-item { display: flex; align-items: center; gap: 1rem; }
+        .booking-contact-icon { width: 45px; height: 45px; background: var(--black-4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gray-4); font-size: 0.85rem; flex-shrink: 0; transition: var(--transition); }
+        .booking-contact-item:hover .booking-contact-icon { background: var(--white); color: var(--black); }
+        .booking-contact-text strong { display: block; font-size: 0.9rem; font-weight: 500; color: var(--white); }
+        .booking-contact-text span { font-size: 0.75rem; color: var(--gray-3); font-weight: 300; }
+        .booking-form-wrapper { padding: 3.5rem; }
+        .form-group { margin-bottom: 1.3rem; }
+        .form-group label { display: block; font-size: 0.65rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-3); margin-bottom: 0.5rem; }
+        .form-group input, .form-group select { width: 100%; padding: 0.85rem 1.2rem; background: var(--black-2); border: 1px solid var(--black-4); border-radius: 4px; color: var(--white); font-family: 'Poppins', sans-serif; font-size: 0.85rem; font-weight: 300; transition: var(--transition); outline: none; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--gray-3); }
+        .form-group input::placeholder { color: var(--gray-2); }
+        .form-group select option { background: var(--black-2); color: var(--white); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn-submit { width: 100%; padding: 1.1rem; background: var(--white); color: var(--black); border: none; border-radius: 4px; font-weight: 700; font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; cursor: pointer; transition: var(--transition); font-family: 'Poppins', sans-serif; display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin-top: 0.5rem; }
+        .btn-submit:hover { background: var(--gray-4); transform: translateY(-2px); }
+        .btn-submit:disabled { background: var(--gray-2); cursor: not-allowed; transform: none; }
+        .btn-submit.loading { position: relative; pointer-events: none; }
+        .btn-submit.loading::after { content: ''; position: absolute; width: 20px; height: 20px; border: 2px solid var(--black); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* SOCIAL */
+        .social-section { padding: 6rem 5%; text-align: center; position: relative; overflow: hidden; background: var(--black); }
+        .social-bg-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Bebas Neue', sans-serif; font-size: clamp(5rem, 15vw, 15rem); letter-spacing: 20px; color: rgba(255,255,255,0.02); white-space: nowrap; pointer-events: none; }
+        .social-content { position: relative; z-index: 2; }
+        .social-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: 6px; text-transform: uppercase; margin-bottom: 1rem; }
+        .social-subtitle { color: var(--gray-3); font-size: 0.9rem; font-weight: 300; margin-bottom: 3rem; }
+        .social-buttons { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+        .social-btn { display: inline-flex; align-items: center; gap: 0.8rem; padding: 1.2rem 2.5rem; border: 1px solid var(--gray-1); border-radius: 50px; color: var(--white); text-decoration: none; font-size: 0.8rem; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; transition: var(--transition); position: relative; overflow: hidden; font-family: 'Poppins', sans-serif; }
+        .social-btn::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--white); transform: scaleX(0); transform-origin: right; transition: transform 0.4s ease; z-index: -1; }
+        .social-btn:hover::before { transform: scaleX(1); transform-origin: left; }
+        .social-btn:hover { color: var(--black); border-color: var(--white); }
+        .social-btn i { font-size: 1.2rem; transition: var(--transition); }
+        .social-btn:hover i { transform: scale(1.2); }
+        .social-btn.instagram:hover { color: #E1306C; }
+        .social-btn.instagram::before { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+        .social-btn.instagram:hover { color: var(--white); }
+        .social-btn.whatsapp:hover { color: #25D366; }
+        .social-btn.whatsapp::before { background: #25D366; }
+        .social-btn.whatsapp:hover { color: var(--white); }
+
+        /* LOCATION */
+        .location-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--black-4); overflow: hidden; }
+        .location-map { height: 100%; min-height: 500px; }
+        .location-map iframe { width: 100%; height: 100%; border: none; filter: grayscale(1) brightness(0.7) contrast(1.1); transition: filter 0.5s ease; }
+        .location-map:hover iframe { filter: grayscale(0.5) brightness(0.8) contrast(1.1); }
+        .location-info { padding: 4rem; background: var(--black-1); display: flex; flex-direction: column; justify-content: center; }
+        .location-info h3 { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 1.5rem; }
+        .location-info > p { color: var(--gray-3); font-size: 0.85rem; font-weight: 300; line-height: 1.8; margin-bottom: 2.5rem; }
+        .location-details { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem; }
+        .location-detail { display: flex; align-items: flex-start; gap: 1rem; }
+        .location-detail-icon { width: 45px; height: 45px; background: var(--black-3); border: 1px solid var(--black-4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gray-4); font-size: 0.85rem; flex-shrink: 0; transition: var(--transition); }
+        .location-detail:hover .location-detail-icon { border-color: var(--white); color: var(--white); }
+        .location-detail-text h4 { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; letter-spacing: 1px; }
+        .location-detail-text p { font-size: 0.8rem; color: var(--gray-3); font-weight: 300; line-height: 1.6; }
+        .btn-maps { display: inline-flex; align-items: center; gap: 0.8rem; padding: 1rem 2rem; background: var(--white); color: var(--black); border: none; border-radius: 4px; font-weight: 600; font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: var(--transition); text-decoration: none; font-family: 'Poppins', sans-serif; }
+        .btn-maps:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(255,255,255,0.08); }
+
+        /* FOOTER */
+        .footer { padding: 4rem 5% 2rem; background: var(--black); border-top: 1px solid var(--black-4); }
+        .footer-main { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; max-width: 1200px; margin: 0 auto; padding-bottom: 3rem; border-bottom: 1px solid var(--black-4); }
+        .footer-brand .nav-logo { margin-bottom: 1.2rem; }
+        .footer-brand p { color: var(--gray-3); font-size: 0.85rem; font-weight: 300; line-height: 1.8; max-width: 350px; }
+        .footer-col h4 { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 1.5rem; color: var(--white); }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 0.7rem; }
+        .footer-col ul li a { color: var(--gray-3); text-decoration: none; font-size: 0.85rem; font-weight: 300; transition: var(--transition); display: flex; align-items: center; gap: 0.5rem; }
+        .footer-col ul li a:hover { color: var(--white); padding-left: 5px; }
+        .footer-socials { display: flex; gap: 0.8rem; margin-top: 1.5rem; }
+        .footer-socials a { width: 40px; height: 40px; border: 1px solid var(--black-4); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gray-3); text-decoration: none; font-size: 0.9rem; transition: var(--transition); }
+        .footer-socials a:hover { border-color: var(--white); color: var(--white); transform: translateY(-3px); }
+        .footer-bottom { max-width: 1200px; margin: 0 auto; padding-top: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+        .footer-bottom p { color: var(--gray-2); font-size: 0.7rem; font-weight: 300; letter-spacing: 1px; }
+
+        /* BACK TO TOP & TOAST */
+        .back-to-top { position: fixed; bottom: 2rem; right: 2rem; width: 45px; height: 45px; background: var(--black-3); border: 1px solid var(--black-4); color: var(--gray-4); border-radius: 50%; font-size: 0.9rem; cursor: pointer; z-index: 9998; opacity: 0; visibility: hidden; transform: translateY(20px); transition: var(--transition); display: flex; align-items: center; justify-content: center; }
+        .back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+        .back-to-top:hover { background: var(--white); color: var(--black); border-color: var(--white); }
+        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--black-2); border: 1px solid var(--black-4); color: var(--white); padding: 1.2rem 2rem; border-radius: 4px; font-size: 0.85rem; font-weight: 300; z-index: 99999; display: flex; align-items: center; gap: 0.8rem; transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); box-shadow: 0 20px 60px rgba(0,0,0,0.5); max-width: 90%; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast i { color: var(--gray-4); font-size: 1.1rem; }
+
+        /* ANIMATIONS */
+        .reveal { opacity: 0; transform: translateY(60px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .reveal-left { opacity: 0; transform: translateX(-60px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .reveal-left.active { opacity: 1; transform: translateX(0); }
+        .reveal-right { opacity: 0; transform: translateX(60px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .reveal-right.active { opacity: 1; transform: translateX(0); }
+        .reveal-scale { opacity: 0; transform: scale(0.9); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .reveal-scale.active { opacity: 1; transform: scale(1); }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .about-container { grid-template-columns: 1fr; gap: 3rem; }
+            .about-image { height: 400px; }
+            .booking-container { grid-template-columns: 1fr; }
+            .location-container { grid-template-columns: 1fr; }
+            .location-map { min-height: 350px; }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 220px); }
+            .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 1; }
+            .footer-main { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+            .cursor-dot, .cursor-ring { display: none; }
+            .hero-logo-parallax { width: 300px; height: 300px; }
+            .hero-logo-main { width: 140px; height: 140px; }
+            .hero-buttons { flex-direction: column; align-items: center; }
+            .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-row { grid-template-columns: 1fr; }
+            .booking-info, .booking-form-wrapper { padding: 2rem; }
+            .location-info { padding: 2.5rem; }
+            .location-buttons { display: flex; flex-direction: column; gap: 1rem; }
+            .footer-main { grid-template-columns: 1fr; gap: 2rem; }
+            .footer-bottom { justify-content: center; text-align: center; }
+            .social-buttons { flex-direction: column; align-items: center; }
+        }
+        @media (max-width: 480px) {
+            .section { padding: 5rem 5%; }
+            .catalog-grid { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+            .gallery-item:nth-child(1) { grid-column: span 1; }
+            .gallery-item { height: 220px; }
+            .about-stats { flex-direction: column; gap: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOADER -->
+    <div class="loader-wrapper" id="loader">
+        <div class="loader-content">
+            <img src="logo.jpg" alt="Leoncio" class="loader-logo">
+            <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+            <p class="loader-text">Carregando</p>
+        </div>
+    </div>
+
+    <!-- CUSTOM CURSOR -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toast-message">Agendamento realizado com sucesso!</span></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="#" class="nav-logo">
+            <img src="logo.jpg" alt="Leoncio" class="nav-logo-img">
+            <span class="nav-logo-text">Leoncio</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#home">Início</a></li>
+            <li><a href="#about">Sobre</a></li>
+            <li><a href="#catalog">Serviços</a></li>
+            <li><a href="#gallery">Galeria</a></li>
+            <li><a href="#booking">Agendar</a></li>
+            <li><a href="#location" class="nav-cta"><i class="fas fa-map-marker-alt"></i> Localização</a></li>
+        </ul>
+        <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+    </nav>
+
+    <!-- MOBILE MENU -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#home" onclick="closeMobile()">Início</a>
+        <a href="#about" onclick="closeMobile()">Sobre</a>
+        <a href="#catalog" onclick="closeMobile()">Serviços</a>
+        <a href="#gallery" onclick="closeMobile()">Galeria</a>
+        <a href="#booking" onclick="closeMobile()">Agendar</a>
+        <a href="#location" onclick="closeMobile()">Localização</a>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+        <img src="logo.jpg" alt="" class="hero-logo-parallax" id="heroLogoBlur">
+        <div class="hero-bg-gradient"></div>
+        <div class="hero-content">
+            <img src="logo.jpg" alt="Leoncio Barbearia" class="hero-logo-main" id="heroLogoMain">
+            <h1 class="hero-tagline">Leoncio</h1>
+            <p class="hero-subtitle">Barbearia & Estilo</p>
+            <div class="hero-buttons">
+                <a href="#booking" class="btn-primary"><i class="fas fa-calendar-check"></i> Agendar Horário</a>
+                <a href="#catalog" class="btn-outline"><i class="fas fa-th-large"></i> Ver Serviços</a>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator"><span class="scroll-text">Scroll</span><div class="scroll-line"></div></div>
+    </section>
+    <div class="section-divider"></div>
+
+    <!-- ABOUT -->
+    <section class="section" id="about">
+        <div class="section-header reveal">
+            <p class="section-number">01 — SOBRE</p>
+            <h2 class="section-title">Nossa História</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="about-container">
+            <div class="about-image-wrapper reveal-left">
+                <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=600&h=700&fit=crop" alt="Barbearia Leoncio" class="about-image">
+                <div class="about-image-frame"></div>
+            </div>
+            <div class="about-text reveal-right">
+                <h3>Tradição e Modernidade em Cada Corte</h3>
+                <p>A Leoncio Barbearia nasceu da paixão pela arte de cuidar do visual masculino. Com um ambiente sofisticado e acolhedor, oferecemos uma experiência completa para o homem moderno.</p>
+                <p>Nossos profissionais são especializados nas técnicas mais atuais do mercado, garantindo resultados que combinam estilo, precisão e personalidade.</p>
+                <div class="about-stats">
+                    <div class="about-stat"><h4 id="statYears">0</h4><span>Anos no mercado</span></div>
+                    <div class="about-stat"><h4 id="statClients">0</h4><span>Clientes satisfeitos</span></div>
+                    <div class="about-stat"><h4 id="statCuts">0</h4><span>Cortes realizados</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="section-divider"></div>
+
+    <!-- CATALOG -->
+    <section class="section catalog" id="catalog">
+        <div class="section-header reveal">
+            <p class="section-number">02 — SERVIÇOS</p>
+            <h2 class="section-title">Catálogo de Serviços</h2>
+            <div class="section-line"></div>
+            <p class="section-subtitle">Cada serviço é realizado com dedicação e técnica para garantir o melhor resultado.</p>
+        </div>
+        <div class="catalog-grid">
+            <div class="catalog-item reveal"><div class="catalog-item-icon"><i class="fas fa-cut"></i></div><h3 class="catalog-item-name">Cabelo</h3><div class="catalog-item-line"></div><p class="catalog-item-desc">Corte masculino personalizado com acabamento impecável</p><div class="catalog-item-price"><small>R$</small> 30</div></div>
+            <div class="catalog-item reveal"><div class="catalog-item-icon"><i class="fas fa-user-tie"></i></div><h3 class="catalog-item-name">Barba</h3><div class="catalog-item-line"></div><p class="catalog-item-desc">Modelagem e alinhamento com navalha e toalha quente</p><div class="catalog-item-price"><small>R$</small> 20</div></div>
+            <div class="catalog-item reveal"><div class="catalog-item-icon"><i class="fas fa-scissors"></i></div><h3 class="catalog-item-name">Pézinho</h3><div class="catalog-item-line"></div><p class="catalog-item-desc">Acabamento perfeito no pescoço e laterais</p><div class="catalog-item-price"><small>R$</small> 10</div></div>
+            <div class="catalog-item reveal" style="position: relative;"><span class="catalog-item-featured">Popular</span><div class="catalog-item-icon"><i class="fas fa-crown"></i></div><h3 class="catalog-item-name">Cabelo + Barba</h3><div class="catalog-item-line"></div><p class="catalog-item-desc">Combo completo: corte e barba com acabamento premium</p><div class="catalog-item-price"><small>R$</small> 45</div></div>
+            <div class="catalog-item reveal"><div class="catalog-item-icon"><i class="fas fa-paint-brush"></i></div><h3 class="catalog-item-name">Tintura</h3><div class="catalog-item-line"></div><p class="catalog-item-desc">Coloração profissional para renovar o visual</p><div class="catalog-item-price"><small>R$</small> 80</div></div>
+            <div class="catalog-item reveal"><div class="catalog-item-icon"><i class="fas fa-spa"></i></div><h3 class="catalog-item-name">Selagem</h3><div class="catalog-item-line"></div><p class="catalog-item-desc">Tratamento capilar para cabelos lisos e alinhados</p><div class="catalog-item-price"><small>R$</small> 70</div></div>
+            <div class="catalog-item reveal" style="position: relative; grid-column: span 2;"><span class="catalog-item-featured">Melhor Valor</span><div class="catalog-item-icon"><i class="fas fa-gem"></i></div><h3 class="catalog-item-name">Plano Mensal</h3><div class="catalog-item-line"></div><p class="catalog-item-desc">Acesso ilimitado a cortes e cuidados durante o mês inteiro. O melhor custo-benefício para manter o visual sempre em dia.</p><div class="catalog-item-price"><small>R$</small> 150 <small style="font-size: 0.7rem; color: var(--gray-3);">/mês</small></div></div>
+        </div>
+    </section>
+    <div class="section-divider"></div>
+
+    <!-- GALLERY -->
+    <section class="section" id="gallery">
+        <div class="section-header reveal">
+            <p class="section-number">03 — GALERIA</p>
+            <h2 class="section-title">Nossos Trabalhos</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item reveal-scale"><img src="exemplo1.jpg" alt="Trabalho 1"><div class="gallery-overlay"><i class="fas fa-expand"></i></div></div>
+            <div class="gallery-item reveal-scale"><img src="exemplo2.jpg" alt="Barbearia Leoncio"><div class="gallery-overlay"><i class="fas fa-expand"></i></div></div>
+            <div class="gallery-item reveal-scale"><img src="exemplo3.jpg" alt="Trabalho 3"><div class="gallery-overlay"><i class="fas fa-expand"></i></div></div>
+            <div class="gallery-item reveal-scale"><img src="exemplo4.jpg" alt="Trabalho 4"><div class="gallery-overlay"><i class="fas fa-expand"></i></div></div>
+            <div class="gallery-item reveal-scale"><img src="exemplo5.jpg" alt="Trabalho 5"><div class="gallery-overlay"><i class="fas fa-expand"></i></div></div>
+        </div>
+    </section>
+    <div class="section-divider"></div>
+
+    <!-- BOOKING -->
+    <section class="section booking" id="booking">
+        <div class="section-header reveal">
+            <p class="section-number">04 — AGENDAMENTO</p>
+            <h2 class="section-title">Agende Seu Horário</h2>
+            <div class="section-line"></div>
+            <p class="section-subtitle">Escolha o melhor dia e horário. Garantimos a melhor experiência.</p>
+        </div>
+        <div class="booking-container reveal">
+            <div class="booking-info">
+                <h3>Reserve Seu Momento de Estilo</h3>
+                <p>Preencha o formulário e entraremos em contato para confirmar. Ou nos chame diretamente pelo WhatsApp para um atendimento mais rápido.</p>
+                <div class="booking-contact-list">
+                    <div class="booking-contact-item"><div class="booking-contact-icon"><i class="fab fa-whatsapp"></i></div><div class="booking-contact-text"><strong>(81) 99990-3121</strong><span>WhatsApp</span></div></div>
+                    <div class="booking-contact-item"><div class="booking-contact-icon"><i class="fab fa-instagram"></i></div><div class="booking-contact-text"><strong>@leoncio.barbeiro</strong><span>Instagram</span></div></div>
+                    <div class="booking-contact-item"><div class="booking-contact-icon"><i class="fas fa-clock"></i></div><div class="booking-contact-text"><strong>Ter - Sáb: 8h às 18h</strong><span>Horário de funcionamento</span></div></div>
+                </div>
+            </div>
+            <div class="booking-form-wrapper">
+                <form id="bookingForm">
+                    <div class="form-group"><label for="name">Nome Completo</label><input type="text" id="name" placeholder="Seu nome" required></div>
+                    <div class="form-group"><label for="phone">Telefone</label><input type="tel" id="phone" placeholder="(00) 00000-0000" required></div>
+                    <div class="form-group"><label for="service">Serviço</label>
+                        <select id="service" required>
+                            <option value="">Selecione o serviço...</option>
+                            <option value="cabelo">Cabelo — R$30</option>
+                            <option value="barba">Barba — R$20</option>
+                            <option value="pezinho">Pézinho — R$10</option>
+                            <option value="cabelo-barba">Cabelo + Barba — R$45</option>
+                            <option value="tintura">Tintura — R$80</option>
+                            <option value="selagem">Selagem — R$70</option>
+                            <option value="plano-mensal">Plano Mensal — R$150</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="barber">Escolha o Barbeiro</label>
+                        <select id="barber" required>
+                            <option value="">Selecione o barbeiro...</option>
+                            <option value="chipa">Chipa</option>
+                            <option value="rodrigo">Rodrigo</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="date">Data</label><input type="date" id="date" required></div>
+                        <div class="form-group"><label for="time">Horário</label>
+                            <select id="time" required>
+                                <option value="">Horário...</option>
+                                <option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option><option value="18:00">18:00</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit" id="submitBtn"><i class="fas fa-calendar-check"></i> Confirmar Agendamento</button>
+                </form>
+            </div>
+        </div>
+    </section>
+    <div class="section-divider"></div>
+
+    <!-- SOCIAL -->
+    <section class="social-section" id="social">
+        <div class="social-bg-text">LEONCIO</div>
+        <div class="social-content reveal">
+            <h2 class="social-title">Siga Nas Redes Sociais</h2>
+            <p class="social-subtitle">Acompanhe nossos trabalhos e fique por dentro das novidades</p>
+            <div class="social-buttons">
+                <a href="https://instagram.com/leoncio.barbeiro" target="_blank" class="social-btn instagram"><i class="fab fa-instagram"></i> Instagram</a>
+                <a href="https://wa.me/5581999903121?text=Olá! Gostaria de agendar um horário na Leoncio Barbearia." target="_blank" class="social-btn whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+            </div>
+        </div>
+    </section>
+    <div class="section-divider"></div>
+
+    <!-- LOCATION -->
+    <section class="section" id="location">
+        <div class="section-header reveal">
+            <p class="section-number">05 — LOCALIZAÇÃO</p>
+            <h2 class="section-title">Onde Estamos</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="location-container">
+            <div class="location-map reveal-left">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3925.5!2d-35.759678!3d-7.8342771!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x7abdd85174d5669%3A0xf7ffa5f62b66ca2a!2sR.%20Jos%C3%A9fa%20Chagas%20dos%20Santos%2C%20Centro%2C%20Surubim%20-%20PE%2C%2055750-000!5e0!3m2!1spt-BR!2sbr!4v1700000000000!5m2!1spt-BR!2sbr" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+            <div class="location-info reveal-right">
+                <h3>Visite a Leoncio Barbearia</h3>
+                <p>Estamos em um local de fácil acesso. Venha conhecer nosso espaço e viver a melhor experiência em cuidados masculinos.</p>
+                <div class="location-details">
+                    <div class="location-detail"><div class="location-detail-icon"><i class="fas fa-map-marker-alt"></i></div><div class="location-detail-text"><h4>Endereço</h4><p>Rua Josefa de Farias<br>Centro, Surubim - PE, 55750-000</p></div></div>
+                    <div class="location-detail"><div class="location-detail-icon"><i class="fas fa-clock"></i></div><div class="location-detail-text"><h4>Horário</h4><p>Segunda a Sexta: 9h às 20h<br>Sábado: 9h às 18h<br>Domingo: Fechado</p></div></div>
+                    <div class="location-detail"><div class="location-detail-icon"><i class="fas fa-phone-alt"></i></div><div class="location-detail-text"><h4>Contato</h4><p>(81) 99990-3121</p></div></div>
+                </div>
+                <div class="location-buttons">
+                    <a href="https://www.google.com/maps/dir//Rua+Josefa+de+Farias,+Centro,+Surubim+-+PE" target="_blank" class="btn-maps"><i class="fas fa-directions"></i> Abrir no Google Maps</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-main">
+            <div class="footer-brand">
+                <a href="#" class="nav-logo"><img src="logo.jpg" alt="Leoncio" class="nav-logo-img"><span class="nav-logo-text">Leoncio</span></a>
+                <p>A melhor experiência em barbearia da região. Tradição, estilo e qualidade em cada detalhe.</p>
+                <div class="footer-socials">
+                    <a href="https://instagram.com/leoncio.barbeiro" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/5581999903121" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Navegação</h4><ul>
+                    <li><a href="#home">Início</a></li><li><a href="#about">Sobre</a></li><li><a href="#catalog">Serviços</a></li>
+                    <li><a href="#gallery">Galeria</a></li><li><a href="#booking">Agendar</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Serviços</h4><ul>
+                    <li><a href="#catalog">Cabelo — R$30</a></li><li><a href="#catalog">Barba — R$20</a></li><li><a href="#catalog">Pézinho — R$10</a></li>
+                    <li><a href="#catalog">Cabelo + Barba — R$45</a></li><li><a href="#catalog">Tintura — R$80</a></li>
+                    <li><a href="#catalog">Selagem — R$70</a></li><li><a href="#catalog">Plano Mensal — R$150</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 <span style="color: var(--white);">Leoncio Barbearia | By @Ingridkauaany Dev </span>. Todos os direitos reservados.</p>
+            <p>Feito com dedicação</p>
+        </div>
+    </footer>
+
+    <!-- BACK TO TOP -->
+    <button class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></button>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // 🔥 FIREBASE CONFIG
+    const firebaseConfig = {
+        apiKey: "AIzaSyDWLl9LRDQXjdX3U8PwsuVLLlSmO6rXKBQ",
+        authDomain: "leoncio-barbearia.firebaseapp.com",
+        projectId: "leoncio-barbearia",
+        storageBucket: "leoncio-barbearia.firebasestorage.app",
+        messagingSenderId: "391599774182",
+        appId: "1:391599774182:web:e788705cbf2ed8a267de27",
+        measurementId: "G-GVMZ7J1T22"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    console.log("✅ Firebase conectado");
+
+    // 📱 WHATSAPP POR BARBEIRO (IDs consistentes)
+    const barberPhones = { chipa: "5581999473475", rodrigo: "5581999903121" };
+
+    const timeSelect = document.getElementById('time');
+    const dateInput = document.getElementById('date');
+    const barberSelect = document.getElementById('barber');
+    const bookingForm = document.getElementById('bookingForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const showToast = (msg) => {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 4000);
+    };
+
+    // 🔍 CARREGAR HORÁRIOS OCUPADOS
+    async function loadBookedSlots() {
+        const date = dateInput.value;
+        const barber = barberSelect.value;
+        if (!date || !barber) return;
+
+        console.log(`🔍 Consultando: barbeiro="${barber}", data="${date}"`);
+        timeSelect.innerHTML = '<option value="">Verificando...</option>';
+        timeSelect.disabled = true;
+
+        try {
+            const q = query(collection(db, "bookings"), where("date", "==", date), where("barber", "==", barber));
+            const snap = await getDocs(q);
+            const occupied = new Set(snap.docs.map(d => d.data().time));
+            
+            console.log(`📦 Horários ocupados encontrados:`, Array.from(occupied));
+
+            timeSelect.innerHTML = '<option value="">Horário...</option>';
+            ["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"].forEach(h => {
+                const opt = document.createElement('option');
+                opt.value = h;
+                const isTaken = occupied.has(h);
+                opt.textContent = isTaken ? `${h} — Ocupado` : h;
+                opt.disabled = isTaken;
+                timeSelect.appendChild(opt);
+            });
+        } catch (err) {
+            console.error("❌ Erro ao carregar horários:", err);
+            showToast("⚠️ Falha ao verificar agenda. Tente novamente.");
+        } finally {
+            timeSelect.disabled = false;
+        }
+    }
+
+    dateInput.addEventListener('change', loadBookedSlots);
+    barberSelect.addEventListener('change', loadBookedSlots);
+
+    // 📤 SUBMIT COM VALIDAÇÃO REAL-TIME
+    bookingForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById('name').value;
+        const phone = document.getElementById('phone').value;
+        const service = document.getElementById('service').options[document.getElementById('service').selectedIndex].text;
+        const barberVal = barberSelect.value; // "chipa", "rodrigo"
+        const barberName = barberSelect.options[barberSelect.selectedIndex].text;
+        const date = dateInput.value;
+        const time = timeSelect.value;
+
+        console.log(`📤 Tentando agendar: ${barberVal} | ${date} | ${time}`);
+
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+
+        try {
+            // 🔒 Double-check antes de salvar
+            const checkQ = query(collection(db, "bookings"), where("date", "==", date), where("barber", "==", barberVal), where("time", "==", time));
+            const checkSnap = await getDocs(checkQ);
+            
+            if (!checkSnap.empty) {
+                console.warn("⛔ Horário acabou de ser reservado por outro cliente!");
+                showToast("❌ Horário indisponível. Escolha outro ou chame no WhatsApp.");
+                loadBookedSlots();
+                return;
+            }
+
+            // 💾 SALVAR NO FIREBASE (agora salva o ID consistente)
+            await addDoc(collection(db, "bookings"), {
+                name, phone, service, barber: barberVal, barberName, date, time, createdAt: new Date()
+            });
+            console.log("✅ Agendamento salvo com sucesso!");
+
+            // 📱 REDIRECIONAR PARA O WHATSAPP DO BARBEIRO
+            const dateObj = new Date(date + 'T00:00:00');
+            const msg = encodeURIComponent(
+                `📅 *Novo Agendamento - Leoncio Barbearia*\n\n` +
+                `👤 Cliente: ${name}\n📱 Tel: ${phone}\n✂️ Serviço: ${service}\n` +
+                `💈 Barbeiro: ${barberName}\n📆 Data: ${dateObj.toLocaleDateString('pt-BR')}\n⏰ Hora: ${time}`
+            );
+
+            showToast(`✅ Agendado! Abrindo WhatsApp do ${barberName}...`);
+            setTimeout(() => window.location.href = `https://wa.me/${barberPhones[barberVal]}?text=${msg}`, 1500);
+
+            bookingForm.reset();
+            
+        } catch (err) {
+            console.error("❌ Erro crítico:", err.code, err.message);
+            if (err.code === 'permission-denied') showToast("🔐 Verifique as Regras do Firestore.");
+            else showToast("❌ Falha na conexão. Tente novamente.");
+        } finally {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+        }
+    });
+
+    console.log("🚀 Sistema de agendamento ativo!");
+</script>
+
+    <!-- SCRIPTS GERAIS (não-module) -->
+    <script>
+        window.addEventListener('load', () => { setTimeout(() => { document.getElementById('loader').classList.add('hidden'); }, 2000); });
+        const cursorDot = document.getElementById('cursorDot'), cursorRing = document.getElementById('cursorRing');
+        document.addEventListener('mousemove', (e) => { cursorDot.style.left = e.clientX - 3 + 'px'; cursorDot.style.top = e.clientY - 3 + 'px'; cursorRing.style.left = e.clientX - 17.5 + 'px'; cursorRing.style.top = e.clientY - 17.5 + 'px'; });
+        document.querySelectorAll('a, button, .catalog-item, .gallery-item, .social-btn, .btn-maps').forEach(el => { el.addEventListener('mouseenter', () => cursorRing.classList.add('hover')); el.addEventListener('mouseleave', () => cursorRing.classList.remove('hover')); });
+        const navbar = document.getElementById('navbar'), backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 60); backToTop.classList.toggle('visible', window.scrollY > 500); });
+        backToTop.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        const hamburger = document.getElementById('hamburger'), mobileMenu = document.getElementById('mobileMenu');
+        hamburger.addEventListener('click', () => { hamburger.classList.toggle('active'); mobileMenu.classList.toggle('active'); document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : ''; });
+        function closeMobile() { hamburger.classList.remove('active'); mobileMenu.classList.remove('active'); document.body.style.overflow = ''; }
+        const heroLogoBlur = document.getElementById('heroLogoBlur'), heroLogoMain = document.getElementById('heroLogoMain');
+        window.addEventListener('scroll', () => { const scrollY = window.scrollY, heroHeight = window.innerHeight; if (scrollY < heroHeight) { heroLogoBlur.style.transform = `translate(-50%, calc(-50% + ${scrollY * 0.5}px)) scale(${1 + scrollY * 0.0005})`; heroLogoBlur.style.filter = `blur(${40 + scrollY * 0.05}px) brightness(${0.3 - scrollY * 0.0003})`; heroLogoBlur.style.opacity = Math.max(0, 0.4 - scrollY * 0.0005); if (heroLogoMain) { heroLogoMain.style.transform = `scale(${1 - scrollY * 0.0003}) translateY(${scrollY * 0.3}px)`; heroLogoMain.style.opacity = Math.max(0, 1 - scrollY * 0.002); } } });
+        function revealOnScroll() { document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => { if (el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('active'); }); }
+        window.addEventListener('scroll', revealOnScroll); window.addEventListener('load', () => setTimeout(revealOnScroll, 500));
+        let counterStarted = false; function animateCounter(element, target, suffix = '') { const duration = 2000, step = target / (duration / 16); let current = 0; const update = () => { current += step; if (current < target) { element.textContent = Math.floor(current) + suffix; requestAnimationFrame(update); } else { element.textContent = target + suffix; } }; update(); }
+        function checkCounters() { if (counterStarted) return; const statsSection = document.querySelector('.about-stats'); if (!statsSection) return; const rect = statsSection.getBoundingClientRect(); if (rect.top < window.innerHeight && rect.bottom > 0) { counterStarted = true; animateCounter(document.getElementById('statYears'), 5, '+'); animateCounter(document.getElementById('statClients'), 3000, '+'); animateCounter(document.getElementById('statCuts'), 10000, '+'); } }
+        window.addEventListener('scroll', checkCounters);
+        const phoneInput = document.getElementById('phone'); if (phoneInput) { phoneInput.addEventListener('input', (e) => { let v = e.target.value.replace(/\D/g, '').slice(0, 11); if (v.length > 7) v = `(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`; else if (v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`; else if (v.length > 0) v = `(${v}`; e.target.value = v; }); }
+        const dateInputEl = document.getElementById('date'); if (dateInputEl) { dateInputEl.setAttribute('min', new Date().toISOString().split('T')[0]); }
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => { anchor.addEventListener('click', function(e) { e.preventDefault(); const target = document.querySelector(this.getAttribute('href')); if (target) { window.scrollTo({ top: target.offsetTop - 80, behavior: 'smooth' }); } }); });
+        const catalogItems = document.querySelectorAll('.catalog-item'), catalogObserver = new IntersectionObserver((entries) => { entries.forEach((entry, i) => { if (entry.isIntersecting) setTimeout(() => { entry.target.classList.add('active'); }, i * 80); }); }, { threshold: 0.1 }); catalogItems.forEach(item => catalogObserver.observe(item));
+        const sections = document.querySelectorAll('section[id]'); window.addEventListener('scroll', () => { let current = ''; sections.forEach(section => { if (window.scrollY >= section.offsetTop - 200) current = section.getAttribute('id'); }); document.querySelectorAll('.nav-links a').forEach(link => { link.style.color = ''; if (link.getAttribute('href') === `#${current}`) link.style.color = 'var(--white)'; }); });
+        document.querySelectorAll('.btn-primary, .btn-outline, .btn-maps, .social-btn').forEach(btn => { btn.addEventListener('mousemove', (e) => { const rect = btn.getBoundingClientRect(); const x = e.clientX - rect.left - rect.width / 2, y = e.clientY - rect.top - rect.height / 2; btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`; }); btn.addEventListener('mouseleave', () => { btn.style.transform = ''; }); });
+        document.querySelectorAll('.gallery-item').forEach(item => { item.addEventListener('mousemove', (e) => { const rect = item.getBoundingClientRect(); const x = (e.clientX - rect.left) / rect.width - 0.5, y = (e.clientY - rect.top) / rect.height - 0.5; item.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`; }); item.addEventListener('mouseleave', () => { item.style.transform = ''; item.style.transition = 'transform 0.5s ease'; setTimeout(() => item.style.transition = '', 500); }); });
+        console.log('%c💈 Leoncio Barbearia | By IngridDev — Site com Firebase + WhatsApp por barbeiro!', 'color: #fff; font-size: 14px; font-weight: bold; background: #111; padding: 8px 16px; border-radius: 4px;');
+    </script>
+</body>
+</html>
